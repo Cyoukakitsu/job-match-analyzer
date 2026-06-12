@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "jest --no-coverage",
+    "test:watch": "jest --watch"
   },
   "dependencies": {
     "@heroui/react": "^2.8.10",
