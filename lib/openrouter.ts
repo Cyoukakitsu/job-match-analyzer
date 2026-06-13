@@ -32,11 +32,18 @@ export function parseAnalysisResult(raw: string): AnalysisResult {
   if (typeof r.match_score !== 'number' || r.match_score < 0 || r.match_score > 100) {
     throw new Error('match_score が不正な値です');
   }
+
+  const VALID_PRIORITIES = ['首选', '次选', '备选', '试试'] as const;
+  const priority = r.priority as string;
+  if (!VALID_PRIORITIES.includes(priority as AnalysisResult['priority'])) {
+    throw new Error(`priority が不正な値です: ${priority}`);
+  }
+
   return {
     company_name: String(r.company_name ?? ''),
     job_title: String(r.job_title ?? ''),
     match_score: r.match_score,
-    priority: r.priority as AnalysisResult['priority'],
+    priority: priority as AnalysisResult['priority'],
     analysis: String(r.analysis ?? ''),
   };
 }
@@ -68,5 +75,8 @@ export async function analyzeMatch(
   }
 
   const data = (await res.json()) as { choices: { message: { content: string } }[] };
+  if (!data.choices?.length) {
+    throw new Error('OpenRouter API が空のレスポンスを返しました');
+  }
   return parseAnalysisResult(data.choices[0].message.content);
 }
